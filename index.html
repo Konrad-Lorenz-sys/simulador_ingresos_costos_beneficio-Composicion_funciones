@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simulador – R·C·P & Composición de funciones · FUKL</title>
+<!-- math.js para evaluar expresiones de f y g -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+<style>
+  :root{
+    --brand:#4B1D6B; --bg1:#0F0A1F; --bg2:#1A1433; --card:#18112A; --ink:#EDECF4;
+    --muted:#A7A2BD; --accent:#FF2F8E; --cta:#B7F000; --bd:#2A2243; --axis:#444;
+    --fx:#7DD3FC; --good:#22C55E; --warn:#F59E0B; --bad:#EF4444; --benef:#FFE247;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:linear-gradient(120deg,var(--bg1),var(--bg2));
+       font:15px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  .container{max-width:1200px;margin:24px auto;padding:24px}
+  header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:16px;text-align:center}
+  header img{max-height:80px;width:auto}
+  header h1{margin:0;font-weight:800;font-size:20px;letter-spacing:.2px}
+  header .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#FFE247;color:#3a3100}
+
+  .tabs{display:flex;gap:8px;margin:10px 0 16px}
+  .tabbtn{padding:10px 14px;border-radius:12px;border:1px solid var(--bd);background:#140F26;color:var(--ink);cursor:pointer;font-weight:700}
+  .tabbtn.active{background:linear-gradient(90deg,var(--accent),#FF6DB1);color:#16071A;border:none}
+
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:18px}
+  .card{background:rgba(24,17,42,.88);border:1px solid var(--bd);border-radius:16px;padding:16px;backdrop-filter: blur(4px)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,button,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:#140F26;color:var(--ink);font-size:14px}
+  textarea{min-height:70px;resize:vertical}
+  button{cursor:pointer;font-weight:700;letter-spacing:.2px}
+  .primary{background:linear-gradient(90deg,var(--accent),#FF6DB1);color:#16071A;border:none}
+  .ghost{background:#140F26}
+  .ghost:hover{border-color:#4A3B7A}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid #3A2E63;color:#DCD7EE}
+  .pill.good{border-color:rgba(34,197,94,.35);color:#CFF7D8}
+  .muted{color:var(--muted)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  canvas{width:100%;height:420px;border-radius:12px;background:#120C22;border:1px solid var(--bd)}
+  @media (max-width: 1024px){.grid{grid-template-columns:1fr}canvas{height:360px}}
+
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+
+  /* cadena f∘g: horas→min→seg */
+  .chain{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .box{min-width:130px;padding:12px;border:1px solid var(--bd);border-radius:10px;background:#140F26;text-align:center}
+  .arrow{font-weight:900;opacity:.85}
+  .hi{outline:2px solid var(--cta)}
+
+  a.ref{color:#A0E1FF;text-decoration:none;border-bottom:1px dashed #A0E1FF}
+  .footer{margin-top:12px;font-size:12px;color:#b8b3ce}
+  .kbd{font:600 12px ui-monospace,monospace;background:#140F26;border:1px solid var(--bd);border-bottom-width:2px;border-radius:6px;padding:2px 6px}
+
+  /* mini chips */
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--bd);font-size:12px}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png" alt="Logo Konrad Lorenz">
+      <h1>Simulador – Ingresos/Costos/Beneficio & Composición de funciones</h1>
+      <span class="tag">Fundación Universitaria Konrad Lorenz</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tabbtn active" data-tab="rcp">Ingresos · Costos · Beneficio</button>
+      <button class="tabbtn" data-tab="comp">Composición de funciones</button>
+    </div>
+
+    <!-- TAB 1: R, C, P -->
+    <section id="tab-rcp">
+      <div class="grid">
+        <section class="card">
+          <h2 style="margin:0 0 12px 0;font-size:16px">Visual sugerida (gráfica/animación)</h2>
+          <p class="muted" style="margin:0 0 6px 0">AQUÍ VA EL SIMULADOR</p>
+          <ul style="margin:6px 0 12px 18px">
+            <li>Graficar en el mismo plano:
+              <ul style="margin:6px 0 0 18px">
+                <li>R(x)=<b>a</b>x → recta por el origen.</li>
+                <li>C(x)=<b>b</b>x + <b>c</b> → pendiente menor con intercepto.</li>
+                <li>P(x)=R(x)−C(x)= (a−b)x − c.</li>
+              </ul>
+            </li>
+            <li>Animación: primero R y C; luego P como resta R−C.</li>
+          </ul>
+
+          <div class="row" style="margin-top:8px">
+            <div>
+              <label>R(x) = a·x (a)</label>
+              <input id="r-a" type="number" step="1" value="80">
+            </div>
+            <div>
+              <label>C(x) = b·x + c (b)</label>
+              <input id="c-b" type="number" step="1" value="50">
+            </div>
+            <div>
+              <label>C(x) = b·x + c (c)</label>
+              <input id="c-c" type="number" step="1" value="100">
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:8px">
+            <div>
+              <label>Rango x (±)</label>
+              <input id="rcp-range" type="number" step="1" value="20">
+            </div>
+            <div>
+              <label>Escala Y (±)</label>
+              <input id="rcp-yrange" type="number" step="10" value="1000">
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="rcp-animate">Animar (R → C → P)</button>
+            <button class="ghost" id="rcp-show-rc">Mostrar R & C</button>
+            <button class="ghost" id="rcp-show-p">Añadir P</button>
+            <button class="ghost" id="rcp-reset">Reiniciar</button>
+          </div>
+
+          <div class="legend">
+            <span><span class="dot" style="background:#60a5fa"></span>R(x)=a·x</span>
+            <span><span class="dot" style="background:#fb7185"></span>C(x)=b·x+c</span>
+            <span><span class="dot" style="background:#FFE247"></span>P(x)=R−C</span>
+          </div>
+          <p id="rcp-info" class="mono" style="margin:6px 0 0"></p>
+          <p class="footer">Tip: <span class="kbd">Scroll</span> zoom X · <span class="kbd">Shift+Scroll</span> zoom Y.</p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px 0;font-size:16px">Gráfica</h2>
+          <canvas id="rcp-canvas" aria-label="R, C y P"></canvas>
+          <div class="row" style="margin-top:10px">
+            <button class="ghost" id="rcp-png">Descargar PNG</button>
+            <button class="ghost" id="rcp-pdf">Descargar PDF</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TAB 2: Composición (mejorada) -->
+    <section id="tab-comp" style="display:none">
+      <div class="grid">
+        <section class="card">
+          <h2 style="margin:0 0 8px 0;font-size:16px">Composición de funciones</h2>
+          <p class="muted" style="margin:0 8px 10px 0">
+            <span class="mono">(g∘f)(x)=g(f(x))</span>. Dominio efectivo: <span class="mono">{x∈D_f : f(x)∈D_g}</span>.
+          </p>
+
+          <!-- Controles: funciones y opciones de dibujo -->
+          <div class="row">
+            <div>
+              <label>f(x)</label>
+              <input id="fx" value="sqrt(x)" />
+            </div>
+            <div>
+              <label>g(x)</label>
+              <input id="gx" value="2*x - 3" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:8px">
+            <div class="chip"><input type="checkbox" id="show-f" checked style="margin:0 6px 0 0"> f(x)</div>
+            <div class="chip"><input type="checkbox" id="show-g" checked style="margin:0 6px 0 0"> g(x)</div>
+            <div class="chip"><input type="checkbox" id="show-fog" checked style="margin:0 6px 0 0"> f∘g</div>
+            <div class="chip"><input type="checkbox" id="show-gof" checked style="margin:0 6px 0 0"> g∘f</div>
+          </div>
+
+          <div class="row" style="margin-top:8px">
+            <div>
+              <label>Rango x (máx)</label>
+              <input id="comp-range" type="number" step="0.5" value="6">
+            </div>
+            <div>
+              <label>Escala Y (±)</label>
+              <input id="comp-yrange" type="number" step="1" value="6">
+            </div>
+          </div>
+
+          <!-- Marcador x0 y animación -->
+          <div class="row" style="margin-top:8px; align-items:flex-end">
+            <div>
+              <label>Marcador x₀</label>
+              <input id="x0" type="number" step="0.1" value="2">
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="ghost" id="trace">Trazar f(x₀) y g(f(x₀))</button>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="primary" id="anim">Animar x₀ →</button>
+            </div>
+          </div>
+
+          <p id="comp-info" class="mono" style="margin:8px 0 0"></p>
+          <p class="footer">Uso: edita <span class="mono">f</span> y <span class="mono">g</span>, activa/oculta curvas. El trazado muestra el recorrido <span class="mono">x₀ → f(x₀) → g(f(x₀))</span>.</p>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 8px 0;font-size:16px">Gráfica</h2>
+          <div class="legend">
+            <span><span class="dot" style="background:#93c5fd"></span>f(x)</span>
+            <span><span class="dot" style="background:#a7f3d0"></span>g(x)</span>
+            <span><span class="dot" style="background:#7dd3fc"></span>f∘g(x)</span>
+            <span><span class="dot" style="background:#22c55e"></span>g∘f(x)</span>
+          </div>
+          <canvas id="comp-canvas" aria-label="f, g, f∘g y g∘f"></canvas>
+          <div class="row" style="margin-top:10px">
+            <button class="ghost" id="comp-png">Descargar PNG</button>
+            <button class="ghost" id="comp-pdf">Descargar PDF</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Referencias (OVA) -->
+    <section class="card" style="margin-top:18px">
+      <h2 style="margin:0 0 8px 0;font-size:16px">Referencias (OVA)</h2>
+      <ul style="margin:8px 0 0 16px">
+        <li><a class="ref" href="https://es.symbolab.com/graphing-calculator" target="_blank" rel="noopener">Symbolab – Calculadora Gráfica</a></li>
+        <li><a class="ref" href="https://openstax.org/books/cálculo-volumen-1/pages/3-introduccion" target="_blank" rel="noopener">OpenStax – Funciones y representaciones</a></li>
+      </ul>
+    </section>
+  </div>
+
+<script>
+/* ===== util ===== */
+const $ = s => document.querySelector(s);
+const on = (el,ev,fn)=> el.addEventListener(ev,fn);
+const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
+function roundPretty(v,p=6){if(!isFinite(v))return String(v);const a=Math.abs(v);if(a===0)return'0';if(a<1e-4||a>=1e6)return v.toExponential(3);return Number(v.toFixed(p)).toString();}
+
+/* ===== tabs ===== */
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  on(btn,'click',()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    $('#tab-rcp').style.display = (tab==='rcp')?'':'none';
+    $('#tab-comp').style.display = (tab==='comp')?'':'none';
+    if(tab==='rcp') rcpDraw(); else compDraw();
+  });
+});
+
+/* ===== canvas base ===== */
+function fitCanvas(canvas){
+  const dpr=window.devicePixelRatio||1;
+  canvas.width = canvas.clientWidth*dpr; canvas.height = canvas.clientHeight*dpr;
+  const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+function getNiceStep(range){let e=Math.floor(Math.log10(range/5)),s=Math.pow(10,e);if((range/s)<2)s/=5;else if((range/s)<5)s/=2;return s;}
+function drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px){
+  ctx.strokeStyle="#444"; ctx.lineWidth=1; ctx.fillStyle="#C9C5DF"; ctx.font="12px monospace";
+  const y0=y2px(0); if(y0>0&&y0<H){ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(W,y0);ctx.stroke();}
+  const stepX=getNiceStep(xmax-xmin);
+  for(let x=Math.ceil(xmin/stepX)*stepX;x<=xmax;x+=stepX){
+    const px=x2px(x); if(px>0&&px<W){ctx.beginPath();ctx.moveTo(px,y0-4);ctx.lineTo(px,y0+4);ctx.stroke();ctx.fillText(roundPretty(x,2),px+4,Math.max(12,y0-6));}
+  }
+  const x0=x2px(0); if(x0>0&&x0<W){ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0,H);ctx.stroke();}
+  const stepY=getNiceStep(ymax-ymin);
+  for(let y=Math.ceil(ymin/stepY)*stepY;y<=ymax;y+=stepY){
+    const py=y2px(y); if(py>0&&py<H){ctx.beginPath();ctx.moveTo(x0-4,py);ctx.lineTo(x0+4,py);ctx.stroke();ctx.fillText(roundPretty(y,2),x0+6,py-2);}
+  }
+}
+function toPNG(canvas, name){const a=document.createElement('a');a.download=name; a.href=canvas.toDataURL('image/png'); a.click();}
+function toPDF(canvas, title, metaHtml){
+  const dataUrl=canvas.toDataURL('image/png');
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+  <style>body{font-family:system-ui,sans-serif;margin:40px;background:#f8f9fa}
+  h1{color:#1e293b;font-size:24px;border-bottom:2px solid #e2e8f0;padding-bottom:10px}
+  .card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-top:20px}
+  img{max-width:100%;height:auto;border:1px solid #ddd;border-radius:8px;margin-top:20px}
+  @media print{@page{margin:1cm}body{background:white}}</style></head><body>
+  <h1>${title}</h1>
+  <div class="card">${metaHtml||''}</div>
+  <img src="${dataUrl}" alt="captura"></body></html>`;
+  const w=window.open('','_blank'); w.document.open(); w.document.write(html); w.document.close(); setTimeout(()=>{w.print();w.close();},400);
+}
+
+/* =========================
+   TAB 1: Ingresos–Costos–Beneficio
+   ========================= */
+const rcp = { a:80, b:50, c:100, xr:20, yR:1000, showR:false, showC:false, showP:false };
+const rcpCanvas = $('#rcp-canvas');
+
+function rcpDraw(){
+  const ctx = fitCanvas(rcpCanvas);
+  const W=rcpCanvas.clientWidth, H=rcpCanvas.clientHeight;
+  const xmin=-rcp.xr, xmax=rcp.xr;
+  const ymin=-rcp.yR, ymax=rcp.yR;
+  const x2px=x=>(x-xmin)/(xmax-xmin)*W, y2px=y=>H-(y-ymin)/(ymax-ymin)*H;
+
+  ctx.clearRect(0,0,W,H);
+  drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px);
+
+  const R = x => rcp.a*x;
+  const C = x => rcp.b*x + rcp.c;
+  const P = x => (rcp.a-rcp.b)*x - rcp.c;
+
+  const N=600, xs = Array.from({length:N},(_,i)=> xmin + (xmax-xmin)*i/(N-1));
+  const line = (f,col,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();let pen=false; for(let x of xs){const y=f(x),px=x2px(x),py=y2px(y); if(Number.isFinite(y)){ if(!pen){ctx.moveTo(px,py);pen=true;} else ctx.lineTo(px,py);} else pen=false;} ctx.stroke();};
+
+  if(rcp.showR) line(R,'#60a5fa',2.4);
+  if(rcp.showC) line(C,'#fb7185',2.4);
+  if(rcp.showP){
+    // sombreo utilidad P>0 si hay corte
+    ctx.fillStyle='rgba(255,226,71,.10)';
+    const denom = (rcp.a-rcp.b);
+    if(denom!==0){
+      const x0 = rcp.c/denom;
+      const X1 = clamp(x0, xmin, xmax);
+      const start = denom>0 ? X1 : xmin;
+      const end   = denom>0 ? xmax : X1;
+      if(end>start){ ctx.fillRect(x2px(start),0, x2px(end)-x2px(start), H); }
+      // trazar breakeven
+      ctx.setLineDash([6,6]); ctx.strokeStyle='#FFE247';
+      ctx.beginPath(); ctx.moveTo(x2px(x0),0); ctx.lineTo(x2px(x0),H); ctx.stroke(); ctx.setLineDash([]);
+    }
+    line(P,'#FFE247',2.6);
+  }
+
+  // info
+  let info = `R(x)=${rcp.a}x · C(x)=${rcp.b}x+${rcp.c} · P(x)=${rcp.a-rcp.b}x−${rcp.c}`;
+  const denom = (rcp.a-rcp.b);
+  if(denom!==0){
+    const x0 = rcp.c/denom;
+    info += ` | x* (breakeven) ≈ ${roundPretty(x0,4)}`;
+  } else {
+    info += ` | No hay breakeven (a=b)`;
+  }
+  $('#rcp-info').textContent = info;
+}
+function rcpAnimate(){
+  rcp.showR = rcp.showC = rcp.showP = false; rcpDraw();
+  setTimeout(()=>{rcp.showR=true; rcpDraw();}, 200);
+  setTimeout(()=>{rcp.showC=true; rcpDraw();}, 650);
+  setTimeout(()=>{rcp.showP=true; rcpDraw();}, 1100);
+}
+on($('#r-a'),'input',e=>{rcp.a=parseFloat(e.target.value)||0; rcpDraw();});
+on($('#c-b'),'input',e=>{rcp.b=parseFloat(e.target.value)||0; rcpDraw();});
+on($('#c-c'),'input',e=>{rcp.c=parseFloat(e.target.value)||0; rcpDraw();});
+on($('#rcp-range'),'input',e=>{rcp.xr=Math.max(1,parseFloat(e.target.value)||20); rcpDraw();});
+on($('#rcp-yrange'),'input',e=>{rcp.yR=Math.max(10,parseFloat(e.target.value)||1000); rcpDraw();});
+on($('#rcp-animate'),'click',rcpAnimate);
+on($('#rcp-show-rc'),'click',()=>{rcp.showR=true; rcp.showC=true; rcpDraw();});
+on($('#rcp-show-p'),'click',()=>{rcp.showP=true; rcpDraw();});
+on($('#rcp-reset'),'click',()=>{
+  rcp.a=80; rcp.b=50; rcp.c=100; rcp.xr=20; rcp.yR=1000;
+  $('#r-a').value=80; $('#c-b').value=50; $('#c-c').value=100; $('#rcp-range').value=20; $('#rcp-yrange').value=1000;
+  rcp.showR=rcp.showC=rcp.showP=false; rcpDraw();
+});
+on($('#rcp-png'),'click',()=>{fitCanvas(rcpCanvas); rcpDraw(); toPNG(rcpCanvas,'rcp.png');});
+on($('#rcp-pdf'),'click',()=>{
+  fitCanvas(rcpCanvas); rcpDraw();
+  const meta = `<p><b>Parámetros:</b> a=${rcp.a}, b=${rcp.b}, c=${rcp.c}. Rango x=±${rcp.xr}, Y=±${rcp.yR}.</p>`;
+  toPDF(rcpCanvas,'Ingresos–Costos–Beneficio',meta);
+});
+// zoom rueda
+on(rcpCanvas,'wheel',e=>{
+  e.preventDefault();
+  if(e.shiftKey){ const f = e.deltaY<0? 0.8 : 1.25; rcp.yR = clamp(rcp.yR*f, 10, 100000); $('#rcp-yrange').value = Math.round(rcp.yR); }
+  else { const f = e.deltaY<0? 0.8 : 1.25; rcp.xr = clamp(rcp.xr*f, 1, 1000); $('#rcp-range').value = Math.round(rcp.xr); }
+  rcpDraw();
+});
+
+/* =========================
+   TAB 2: Composición de funciones (potenciada)
+   ========================= */
+const compCanvas = $('#comp-canvas');
+const comp = {
+  xr:6, yR:6,
+  fExpr:'sqrt(x)', gExpr:'2*x - 3',
+  showF:true, showG:true, showFoG:true, showGoF:true,
+  x0:2,
+  anim:null
+};
+
+function compile(expr){
+  try { return math.parse(expr).compile(); } catch { return null; }
+}
+function evalSafe(compiled, x){
+  try { const y=compiled.evaluate({x}); return (isFinite(y)? y : NaN); } catch { return NaN; }
+}
+function compose_fg(f,g,x){ // f(g(x))
+  const gx = evalSafe(g,x);
+  if(!Number.isFinite(gx)) return NaN;
+  return evalSafe(f,gx);
+}
+function compose_gf(f,g,x){ // g(f(x))
+  const fx = evalSafe(f,x);
+  if(!Number.isFinite(fx)) return NaN;
+  return evalSafe(g,fx);
+}
+
+function compDraw(){
+  const ctx = fitCanvas(compCanvas);
+  const W=compCanvas.clientWidth, H=compCanvas.clientHeight;
+  const xmin=-1, xmax=comp.xr;
+  const ymin=-comp.yR, ymax=comp.yR;
+  const x2px=x=>(x-xmin)/(xmax-xmin)*W, y2px=y=>H-(y-ymin)/(ymax-ymin)*H;
+
+  ctx.clearRect(0,0,W,H);
+  drawAxes(ctx,W,H,xmin,xmax,ymin,ymax,x2px,y2px);
+
+  const fC = compile(comp.fExpr), gC = compile(comp.gExpr);
+  const N=900, xs = Array.from({length:N},(_,i)=> xmin + (xmax-xmin)*i/(N-1));
+
+  // máscaras de dominios
+  const mask_f = xs.map(x => Number.isFinite(evalSafe(fC,x)));
+  const mask_g = xs.map(x => Number.isFinite(evalSafe(gC,x)));
+  const mask_fog = xs.map(x => Number.isFinite(compose_fg(fC,gC,x)));
+  const mask_gof = xs.map(x => Number.isFinite(compose_gf(fC,gC,x)));
+
+  // sombreado dominios de composiciones
+  function shade(mask, color){
+    ctx.fillStyle = color;
+    let i=0;
+    while(i<xs.length){
+      while(i<xs.length && !mask[i]) i++;
+      const i0=i;
+      while(i<xs.length && mask[i]) i++;
+      const i1=i-1;
+      if(i0<=i1){
+        const xL=xs[i0], xR=xs[i1];
+        ctx.fillRect(x2px(xL), 0, x2px(xR)-x2px(xL), H);
+      }
+    }
+  }
+  if(comp.showFoG) shade(mask_fog,'rgba(125,211,252,.10)'); // azul
+  if(comp.showGoF) shade(mask_gof,'rgba(34,197,94,.10)');   // verde
+
+  // trazador genérico para curvas con máscara
+  function plot(mask, yfn, color, lw){
+    ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.beginPath(); let pen=false;
+    for(let i=0;i<xs.length;i++){
+      if(!mask[i]){ pen=false; continue; }
+      const x = xs[i], y = yfn(x);
+      const px=x2px(x), py=y2px(y);
+      if(Number.isFinite(y)){
+        if(!pen){ ctx.moveTo(px,py); pen=true; } else ctx.lineTo(px,py);
+      } else pen=false;
+    }
+    ctx.stroke();
+  }
+
+  // curvas base y composiciones (con toggles)
+  if(comp.showF)   plot(mask_f,  x=>evalSafe(fC,x),              '#93c5fd', 2.1);
+  if(comp.showG)   plot(mask_g,  x=>evalSafe(gC,x),              '#a7f3d0', 2.1);
+  if(comp.showFoG) plot(mask_fog,x=>compose_fg(fC,gC,x),         '#7dd3fc', 2.4);
+  if(comp.showGoF) plot(mask_gof,x=>compose_gf(fC,gC,x),         '#22c55e', 2.4);
+
+  // trazado x0 → f(x0) → g(f(x0))
+  const x0 = comp.x0;
+  const fx0 = evalSafe(fC, x0);
+  const gfx0 = compose_fg(fC, gC, x0);
+  // guía vertical en x0
+  ctx.setLineDash([4,4]); ctx.strokeStyle='#cbd5e1';
+  ctx.beginPath(); ctx.moveTo(x2px(x0),0); ctx.lineTo(x2px(x0),H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // marcar puntos y conexiones si son válidos
+  ctx.fillStyle='#f472b6'; ctx.strokeStyle='#f472b6';
+  if(Number.isFinite(fx0)){
+    // punto (x0, f(x0))
+    ctx.beginPath(); ctx.arc(x2px(x0), y2px(fx0), 5, 0, 2*Math.PI); ctx.fill();
+    // flecha hacia (x0, g(f(x0))) en el eje vertical (misma x)
+    if(Number.isFinite(gfx0)){
+      // línea vertical entre f(x0) y g(f(x0))
+      ctx.beginPath(); ctx.moveTo(x2px(x0), y2px(fx0)); ctx.lineTo(x2px(x0), y2px(gfx0)); ctx.stroke();
+      // punto final
+      ctx.beginPath(); ctx.arc(x2px(x0), y2px(gfx0), 5, 0, 2*Math.PI); ctx.fill();
+    }
+  }
+
+  // info
+  function firstInterval(mask){
+    let i=0; while(i<mask.length && !mask[i]) i++;
+    if(i===mask.length) return null;
+    let j=i; while(j<mask.length && mask[j]) j++;
+    return [xs[i], xs[j-1]];
+  }
+  const I1 = firstInterval(mask_fog);
+  const I2 = firstInterval(mask_gof);
+  const line1 = `D(f∘g) ≈ ${I1? '['+roundPretty(I1[0],3)+', '+roundPretty(I1[1],3)+']':'∅'}`;
+  const line2 = `D(g∘f) ≈ ${I2? '['+roundPretty(I2[0],3)+', '+roundPretty(I2[1],3)+']':'∅'}`;
+  const vals = `x0=${roundPretty(x0,3)} · f(x0)=${roundPretty(fx0,6)} · g(f(x0))=${roundPretty(gfx0,6)}`;
+  $('#comp-info').textContent = `f=${comp.fExpr} · g=${comp.gExpr} | ${line1} · ${line2} | ${vals}`;
+}
+
+/* eventos de UI – composición */
+on($('#fx'),'input',e=>{comp.fExpr=e.target.value; compDraw();});
+on($('#gx'),'input',e=>{comp.gExpr=e.target.value; compDraw();});
+on($('#show-f'),'change',e=>{comp.showF=e.target.checked; compDraw();});
+on($('#show-g'),'change',e=>{comp.showG=e.target.checked; compDraw();});
+on($('#show-fog'),'change',e=>{comp.showFoG=e.target.checked; compDraw();});
+on($('#show-gof'),'change',e=>{comp.showGoF=e.target.checked; compDraw();});
+on($('#comp-range'),'input',e=>{comp.xr=Math.max(2,parseFloat(e.target.value)||6); compDraw();});
+on($('#comp-yrange'),'input',e=>{comp.yR=Math.max(1,parseFloat(e.target.value)||6); compDraw();});
+on($('#x0'),'input',e=>{comp.x0=parseFloat(e.target.value)||0; compDraw();});
+on($('#trace'),'click',()=>compDraw());
+
+// animación del marcador x0
+on($('#anim'),'click',()=>{
+  if(comp.anim){ cancelAnimationFrame(comp.anim); comp.anim=null; }
+  let t=0, start=null;
+  const xStart = -0.5, xEnd = comp.xr;
+  function step(ts){
+    if(!start) start=ts;
+    t = (ts-start)/4000; // 4s ida
+    const x = xStart + (xEnd-xStart)*(t%1);
+    comp.x0 = x; $('#x0').value = roundPretty(x,3);
+    compDraw();
+    comp.anim = requestAnimationFrame(step);
+  }
+  comp.anim = requestAnimationFrame(step);
+});
+
+// export
+on($('#comp-png'),'click',()=>{fitCanvas(compCanvas); compDraw(); toPNG(compCanvas,'composicion.png');});
+on($('#comp-pdf'),'click',()=>{
+  fitCanvas(compCanvas); compDraw();
+  const meta = `<p><b>f(x):</b> ${comp.fExpr} · <b>g(x):</b> ${comp.gExpr} · <b>x0:</b> ${roundPretty(comp.x0,3)}</p>`;
+  toPDF(compCanvas,'Composición de funciones',meta);
+});
+
+// redibujar al cambiar tamaño
+on(window,'resize',()=>{ rcpDraw(); compDraw(); });
+
+// init
+rcpDraw(); compDraw();
+</script>
+</body>
+</html>
